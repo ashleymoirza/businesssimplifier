@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 output/*.csv
 !output/.gitkeep
+
+# CRM runtime data — never commit (holds your leads + password hash)
+crm/crm.db
+crm/crm.db-*
+crm/auth.json

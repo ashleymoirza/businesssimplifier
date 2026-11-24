@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Lead CRM — BusinessSimplifier</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+<!-- ============================= LOGIN ============================= -->
+<div id="login" class="login-wrap">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <div class="brand-lg">
+      <span class="brand-mark">BS</span>
+      <span class="brand-name">Business<span>Simplifier</span></span>
+    </div>
+    <h1>Lead CRM</h1>
+    <p class="login-sub">Local dashboard — runs only on this machine.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" placeholder="Your dashboard password" autocomplete="current-password" required />
+    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log in</button>
+    <p id="loginErr" class="login-err" hidden></p>
+    <p class="login-note">Forgot it? Run <code>python3 app.py --set-password</code></p>
+  </form>
+</div>
+
+<!-- ============================= APP ============================= -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand-lg small">
+      <span class="brand-mark">BS</span>
+      <span class="brand-name">Lead<span>CRM</span></span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-view="find"><span>⌕</span> Find Leads</button>
+      <button class="nav-item" data-view="pipeline"><span>▤</span> Pipeline</button>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="ghost-link" id="exportLink" href="/api/export.csv">⇩ Export CSV</a>
+      <button class="ghost-link" id="logoutBtn">⎋ Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <header class="page-head"><h2>Dashboard</h2><p>Your pipeline at a glance.</p></header>
+      <div class="stats" id="stats"></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Recently added</h3></div>
+        <div id="recent" class="recent"></div>
+      </div>
+    </section>
+
+    <!-- FIND LEADS -->
+    <section class="view" id="view-find" hidden>
+      <header class="page-head"><h2>Find Leads</h2><p>Search public business listings and add them to your CRM.</p></header>
+      <div class="panel">
+        <form id="scrapeForm" class="grid-form">
+          <div class="field">
+            <label for="area">Area (town or region)</label>
+            <input id="area" placeholder="e.g. Cape Town, Sandton, Paarl" required />
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" required></select>
+          </div>
+          <div class="field">
+            <label for="limit">How many</label>
+            <input id="limit" type="number" value="50" min="1" max="500" />
+          </div>
+          <div class="field checks">
+            <label class="check"><input type="checkbox" id="enrich" checked /> Find emails on their websites</label>
+            <label class="check"><input type="checkbox" id="deep" /> Deep scan (slower, more emails)</label>
+          </div>
+          <button type="submit" class="btn btn-primary" id="runBtn">Run search</button>
+        </form>
+      </div>
+
+      <div class="panel" id="jobPanel" hidden>
+        <div class="panel-head"><h3 id="jobTitle">Working…</h3><span id="jobCount" class="muted"></span></div>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <p id="jobStage" class="muted"></p>
+        <div id="jobResult"></div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="view" id="view-pipeline" hidden>
+      <header class="page-head"><h2>Pipeline</h2><p>Every lead you've saved, with status and notes.</p></header>
+      <div class="panel">
+        <div class="toolbar">
+          <input id="search" class="search" placeholder="Search name, email, phone, area…" />
+          <div class="chips" id="statusChips"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="leads">
+            <thead><tr>
+              <th>Score</th><th>Business</th><th>Category</th><th>Area</th>
+              <th>Phone</th><th>Email</th><th>Status</th><th></th>
+            </tr></thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+        <p id="emptyMsg" class="empty" hidden>No leads yet — run a search on <b>Find Leads</b>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================= DRAWER ============================= -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-back" id="drawerBack"></div>
+  <aside class="drawer-panel">
+    <button class="drawer-close" id="drawerClose">×</button>
+    <h3 id="dName">—</h3>
+    <p class="muted" id="dMeta"></p>
+    <div class="d-actions" id="dActions"></div>
+    <label class="lbl">Status</label>
+    <div class="chips" id="dStatus"></div>
+    <label class="lbl">Notes</label>
+    <textarea id="dNotes" rows="6" placeholder="Call notes, follow-up dates…"></textarea>
+    <button class="btn btn-primary btn-block" id="dSave">Save</button>
+    <button class="btn btn-danger btn-block" id="dDelete">Delete lead</button>
+  </aside>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -56,6 +56,7 @@ OVERPASS_ENDPOINTS = [
     "https://overpass.private.coffee/api/interpreter",
     "https://overpass.openstreetmap.fr/api/interpreter",
     "https://overpass.osm.jp/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
@@ -103,22 +104,28 @@ def build_query(bbox, osm_tags):
     return ("[out:json][timeout:150];\n(\n  " + body + "\n);\nout center tags;")
 
 
-def fetch_overpass(query, verbose=True):
-    """Query Overpass, cycling through mirrors across several rounds.
+def fetch_overpass(query, verbose=True, timeout=60, deadline_s=210):
+    """Query Overpass, cycling mirrors until we get an answer or run out of time.
 
     The free Overpass servers are busy and return 502/504 or time out
-    intermittently, so we retry the whole mirror list a few times with a
-    short backoff before giving up.
+    intermittently, so we retry across mirrors. `deadline_s` bounds the total
+    wait so callers (e.g. the dashboard) fail fast with a clear message rather
+    than hanging.
     """
     last_err = None
-    for rnd in range(1, 4):
+    start = time.time()
+    rnd = 0
+    while time.time() - start < deadline_s:
+        rnd += 1
         for ep in OVERPASS_ENDPOINTS:
+            if time.time() - start >= deadline_s:
+                break
             try:
                 if verbose:
-                    print(f"  [{rnd}/3] querying {urlparse(ep).netloc} "
-                          f"(can take 30-90s) ...", flush=True)
+                    print(f"  [round {rnd}] querying {urlparse(ep).netloc} ...",
+                          flush=True)
                 r = requests.post(ep, data={"data": query},
-                                  headers={"User-Agent": UA}, timeout=120)
+                                  headers={"User-Agent": UA}, timeout=timeout)
                 if r.status_code == 200:
                     return r.json().get("elements", [])
                 last_err = f"HTTP {r.status_code} from {urlparse(ep).netloc}"
@@ -126,11 +133,11 @@ def fetch_overpass(query, verbose=True):
                 last_err = f"{type(exc).__name__} from {urlparse(ep).netloc}"
             if verbose:
                 print(f"      {last_err}; next ...", flush=True)
-            time.sleep(2)
-        time.sleep(4 * rnd)
+            time.sleep(1)
+        time.sleep(2)
     raise SystemExit(
-        f"All Overpass servers are busy right now (last: {last_err}).\n"
-        f"Wait a minute and try again — the free OSM servers are intermittent.")
+        "The free OpenStreetMap servers are busy right now "
+        f"(last: {last_err}).\nWait a minute and try again — they're intermittent.")
 
 
 def _addr(tags):
