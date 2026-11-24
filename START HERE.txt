@@ -1,0 +1,107 @@
+==========================================================
+  START HERE
+  BusinessSimplifier — Lead Generation & Growth Pack
+==========================================================
+
+Everything in this folder is yours, and it all runs free.
+Nothing here needs a subscription, an API key, or a paid account.
+
+There are three things in here:
+
+  1.  PDFs/          — your four plans, ready to read and print
+  2.  Website/       — your business landing page
+  3.  Lead Engine/   — the tool that finds leads for you
+
+----------------------------------------------------------
+1) THE FOUR PDFs  (open the "PDFs" folder)
+----------------------------------------------------------
+
+  01 - Outreach Plan.pdf
+       The step-by-step playbook for finding and winning clients:
+       who to contact, what to say, when, and how often.
+
+  02 - Pricing & Packages.pdf
+       What to charge, the three packages, add-ons, and how to
+       hold your price when someone asks for a discount.
+
+  03 - Objection Handling Playbook.pdf
+       Every "no" you'll hear, with the exact words to say back.
+
+  04 - Lead Engine - How It Works.pdf
+       Plain-English instructions for the lead tool (below).
+
+Read 01 first, then 02 and 03. Keep 04 open when you run the tool.
+
+----------------------------------------------------------
+2) YOUR WEBSITE  (open the "Website" folder)
+----------------------------------------------------------
+
+Double-click "index.html" — it opens in your browser.
+That's your full landing page: hero, services, pricing, FAQ,
+and a "Book a free call" button.
+
+  - To put it online: upload the two files (index.html and
+    styles.css) to any free host (Netlify, Cloudflare Pages,
+    GitHub Pages) or your existing web host.
+  - Before going live, change these in index.html:
+      * hello@businesssimplifier.co.za  (your email)
+      * the wa.me/27... number          (your WhatsApp)
+      * the prices, if you want different ones
+
+----------------------------------------------------------
+3) THE LEAD ENGINE  (open the "Lead Engine" folder)
+----------------------------------------------------------
+
+This is the tool that finds hundreds of South African local
+business leads and saves them as a spreadsheet.
+
+1. Open the "Terminal" app (press Command + Space, type
+   "Terminal", press Enter).
+
+2. Copy and paste this line, then press Enter:
+
+   cd ~/Projects/speed-2-lead/leadgen
+   python3 leadgen.py --area "Cape Town" --category dentists --limit 50 --enrich
+
+   (If that path doesn't work because this folder moved, first
+    run this instead:   cd "~/Desktop/Speed 2 Lead/Lead Engine"
+    and then the python3 line.)
+
+3. Change "Cape Town" to your town, and "dentists" to any
+   category you want (run:  python3 leadgen.py --list-categories
+   to see them all).
+
+4. When it finishes, it tells you where the CSV file was saved.
+   Open it in Numbers, Excel or Google Sheets and sort by
+   "lead_score" — best leads at the top.
+
+There's a sample result in this folder ("example-output.csv")
+so you can see what you'll get before you run anything.
+
+Full instructions are in "README.md" and in PDF 04.
+
+----------------------------------------------------------
+A QUICK, HONEST NOTE ON THE DATA
+----------------------------------------------------------
+
+The Lead Engine uses OpenStreetMap (free, open, public data)
+and reads businesses' own public contact pages. It does NOT
+scrape Apollo, LinkedIn, or any paid or private database.
+
+When you contact people, follow the POPIA guidance in PDF 01:
+be relevant, say who you are, and always offer an easy opt-out.
+That keeps you legal and professional.
+
+----------------------------------------------------------
+WHAT TO DO THIS WEEK
+----------------------------------------------------------
+
+  Day 1:  Read PDF 01 (Outreach Plan).
+  Day 2:  Open the website, swap in your email + WhatsApp number.
+  Day 3:  Run the Lead Engine for your town. Get your first list.
+  Day 4:  Send your first 25 emails using the templates in PDF 01.
+  Day 5:  Follow up on WhatsApp. Book your first calls.
+
+That's it. The list is the engine, the plan is the fuel.
+Go fill the calendar.
+==========================================================
