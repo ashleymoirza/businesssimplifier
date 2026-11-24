@@ -6,11 +6,13 @@
 Everything in this folder is yours, and it all runs free.
 Nothing here needs a subscription, an API key, or a paid account.
 
-There are three things in here:
+There are four things in here:
 
   1.  PDFs/          — your four plans, ready to read and print
   2.  Website/       — your business landing page
   3.  Lead Engine/   — the tool that finds leads for you
+  4.  Lead CRM       — a dashboard to run the scraper and manage leads
+                        (it lives in ~/Projects/speed-2-lead/crm — see section 4)
 
 ----------------------------------------------------------
 1) THE FOUR PDFs  (open the "PDFs" folder)
@@ -79,6 +81,32 @@ There's a sample result in this folder ("example-output.csv")
 so you can see what you'll get before you run anything.
 
 Full instructions are in "README.md" and in PDF 04.
+
+----------------------------------------------------------
+4) THE LEAD CRM  (the dashboard)
+----------------------------------------------------------
+
+A private dashboard that runs only on your Mac. It has a
+"Find Leads" screen (the scraper) and a "Pipeline" screen to
+manage the leads you've saved.
+
+HOW TO OPEN IT:
+
+  1. Open the Terminal app (Command + Space, type
+     "Terminal", press Enter).
+  2. Copy and paste this, then press Enter:
+
+       cd ~/Projects/speed-2-lead/crm && ./start.sh
+
+  3. Your browser opens the dashboard automatically.
+  4. Log in with your password (change it any time with:
+     python3 app.py --set-password).
+
+To stop it: go back to Terminal and press Control + C.
+
+It runs on 127.0.0.1 only — your own Mac, not the internet —
+so there's nothing exposed for anyone to attack. Full notes
+are in ~/Projects/speed-2-lead/crm/README.md.
 
 ----------------------------------------------------------
 A QUICK, HONEST NOTE ON THE DATA
