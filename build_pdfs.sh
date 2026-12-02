@@ -67,7 +67,7 @@ def make_styles():
     s.add(ParagraphStyle("CodeBlock", fontName="Courier", fontSize=8,
                           textColor=INK, spaceAfter=6, leftIndent=16,
                           backColor=LIGHT, leading=10))
-    s.add(ParagraphStyle("Bullet", fontName="Helvetica", fontSize=10,
+    s.add(ParagraphStyle("BulletItem", fontName="Helvetica", fontSize=10,
                           textColor=INK, spaceAfter=4, leftIndent=20, leading=14))
     s.add(ParagraphStyle("Footer", fontName="Helvetica", fontSize=8,
                           textColor=GRAY, alignment=TA_CENTER))
@@ -104,7 +104,7 @@ def md_to_story(filepath, stiles):
             elif line.startswith("### "):
                 story.append(Paragraph(line[4:], stiles["H3"]))
             elif line.startswith("- ") or line.startswith("* "):
-                story.append(Paragraph("  \u2022  " + line[2:], stiles["Bullet"]))
+                story.append(Paragraph("  \u2022  " + line[2:], stiles["BulletItem"]))
             elif line.startswith("**") and ":**" in line:
                 # Bold header line
                 story.append(Paragraph(line.replace("**", ""), stiles["H3"]))
