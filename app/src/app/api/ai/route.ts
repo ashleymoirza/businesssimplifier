@@ -1,39 +1,43 @@
+import { findRelevantDocs } from "@/lib/training-data"
+
 export const dynamic = "force-dynamic"
 
 export async function POST(req: Request) {
   try {
-    const { prompt, context } = (await req.json()) as {
-      prompt: string
-      context?: string
-    }
+    const { prompt } = (await req.json()) as { prompt: string }
 
     const ollamaUrl = process.env.OLLAMA_URL || "http://localhost:11434"
 
-    const systemPrompt = `You are a helpful assistant for Business Simplifier, a South African company that sells AI automation digital products.
+    // RAG: find relevant training docs based on the query
+    const relevantDocs = findRelevantDocs(prompt)
+    const ragContext = relevantDocs
+      .map((d) => `[${d.title}]\n${d.content}`)
+      .join("\n\n---\n\n")
 
-Context about our products:
-${context || ""}
+    const systemPrompt = `You are a customer support assistant for Business Simplifier, a South African company that sells AI automation digital products.
 
-Answer the user's question helpfully and concisely. If asked about pricing:
-- Starter Package: R2,500 (one-time) — AI setup guide & documentation
-- Pro Package: R7,500 (one-time) — Advanced prompt engineering & context management
-- Enterprise Package: R25,000 (one-time) — Full system with testing frameworks
+IMPORTANT: You work for Business Simplifier. Use ONLY the context provided below to answer questions. If the answer is not in the context, say "I don't have that information — please contact hello@businesssimplifier.co.za for assistance."
 
-We also offer custom implementation services from R7,500 to R150,000.`
+BUSINESS CONTEXT:
+${ragContext}`
 
-    const response = await fetch(`${ollamaUrl}/api/generate`, {
+    // Use /api/chat (conversation endpoint) with system message
+    const response = await fetch(`${ollamaUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "qwen2.5:0.5b",
-        prompt: `${systemPrompt}\n\nUser: ${prompt}\nAssistant:`,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: prompt },
+        ],
         stream: false,
-        options: { num_predict: 512 },
+        options: { num_predict: 256, temperature: 0.3 },
       }),
     })
 
     const data = await response.json()
-    return Response.json({ response: data.response })
+    return Response.json({ response: data.message?.content || "" })
   } catch (err) {
     return Response.json(
       { error: "AI service unavailable", detail: String(err) },
