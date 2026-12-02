@@ -9,8 +9,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=installer /app/node_modules ./node_modules
 COPY prisma/ ./prisma/
-COPY prisma.config.ts ./
-RUN npx --no-update-notifier prisma@7 generate
+RUN npx prisma generate
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
@@ -24,11 +23,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/public ./public
+COPY --from=builder /app/public ./public 2>/dev/null || true
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/prisma.config.ts ./
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 USER nextjs
 EXPOSE 3000
