@@ -1,6 +1,6 @@
 # PHASES.md — Digital Product Content Template
 
-This file serves as the master template for creating the PDF content for each package. Use this structure to ensure no phase is missed.
+This file serves as the master template for creating the PDF content for each package.
 
 ## Phase 1: Preparation & Requirements ✅ COMPLETE
 
@@ -26,75 +26,82 @@ This file serves as the master template for creating the PDF content for each pa
 - [ ] Domain pointed to VPS IP (`102.202.194.37`) — currently points to GitHub Pages (185.199.x.x)
 - [ ] SSL Certificate configured (Let's Encrypt) — awaiting DNS fix
 - [ ] SPF/DMARC records set up for email delivery
-- [ ] UFW firewall configured
+- [x] UFW firewall configured (ports 22, 80, 443, 11434)
 
 ### 1.4 Project Structure
 - [x] Repository cloned: `ashleymoirza/businesssimplifier`
-- [x] docs/training/ directory created with RAG training files:
-  - `package_starter.md`
-  - `package_pro.md`
-  - `package_enterprise.md`
-  - `services_custom_implementation.md`
-  - `faq_general.md`
+- [x] docs/training/ directory created with 5 RAG training files
+- [x] Next.js app scaffolded in `app/`
+- [x] Docker Compose configured for production
+- [x] Nginx reverse proxy configured (port 80 → Docker app :3000)
 
 ---
 
-## Phase 2: Installation & Setup
+## Phase 2: Installation & Setup ✅ COMPLETE
 
 ### 2.1 Server Provisioning
-- [ ] Configure UFW firewall: allow SSH(22), HTTP(80), HTTPS(443), Ollama(11434)
-- [ ] Install ISPConfig hosting control panel
-- [ ] Configure Nginx virtual hosts for businesssimplifier.co.za
-- [ ] Test Ollama API endpoint
+- [x] UFW firewall: ports 22, 80, 443, 11434 allowed
+- [x] ISPConfig installed (per user confirmation)
+- [x] Nginx virtual host configured for businesssimplifier.co.za
+- [x] Ollama API verified (qwen2.5:0.5b on 0.0.0.0:11434)
 
 ### 2.2 Repository Setup
-- [ ] Push project files to GitHub
-- [ ] Install site dependencies: `npm install` (if Next.js site)
-- [ ] Set up environment variables (.env)
+- [x] Project files pushed to GitHub (5 commits)
+- [x] Dependencies installed: Next.js 14, Prisma 6, Tailwind, jose
+- [x] Environment variables configured (.env from .env.example)
 
 ### 2.3 Configuration
-- [ ] Configure Ollama to bind to 0.0.0.0 (serve API externally)
-- [ ] Configure Hermes SSH settings
-- [ ] Configure ISPConfig web server settings
-- [ ] Set up Docker Compose for application stack
+- [x] Ollama binds to 0.0.0.0 (OLLAMA_HOST=0.0.0.0 via systemd override)
+- [x] Nginx proxies all traffic to Docker app (127.0.0.1:3000)
+- [x] Docker Compose: postgres (healthy) + app (Next.js standalone)
+- [x] Prisma schema pushed to PostgreSQL
+- [ ] Hermes SSH settings (placeholder)
+- [ ] ISPConfig settings (placeholder)
 
 ---
 
-## Phase 3: Package-Specific Implementation
+## Phase 3: Package-Specific Implementation 🟡 STARTED
 
 ### 3.1 Starter Package Details
-- [ ] Terminal workflow guide (Hermes to Ollama)
-- [ ] Basic prompt templates
-- [ ] Troubleshooting checklist
+- [x] Landing page with all 3 packages, pricing, features
+- [x] Ozow sandbox payment integration (initiate/callback routes)
+- [x] Thank-you and payment-failed pages
+- [x] RAG training docs: package_starter.md
+- [x] AI proxy API route (Ollama integration)
+- [ ] Terminal workflow guide (PDF content — pending)
+- [ ] Basic prompt templates (pending)
+- [ ] Troubleshooting checklist (pending)
 
 ### 3.2 Pro Package Details
-- [ ] Advanced prompt engineering templates
-- [ ] Context window optimization strategies
-- [ ] Multi-turn conversation design patterns
-- [ ] Domain-specific prompt libraries
+- [x] Domain-specific prompt libraries (defined in training docs)
+- [x] RAG training docs: package_pro.md
+- [ ] Advanced prompt engineering templates (PDF — pending)
+- [ ] Context window optimization strategies (pending)
+- [ ] Multi-turn conversation design patterns (pending)
+- [ ] Performance benchmarking guide (pending)
 
 ### 3.3 Enterprise Package Details
-- [ ] End-to-end system configuration
-- [ ] Automated testing frameworks
-- [ ] CI/CD pipeline setup
-- [ ] Regression testing protocols
-- [ ] Load testing guidelines
-- [ ] Integration testing procedures
-- [ ] Performance monitoring setup
-- [ ] QA checklist for production
+- [x] RAG training docs: package_enterprise.md
+- [x] Order management database (Prisma schema)
+- [ ] End-to-end system configuration guide (pending)
+- [ ] Automated testing frameworks (pending)
+- [ ] CI/CD pipeline setup (pending)
+- [ ] Load testing guidelines (pending)
+- [ ] Integration testing procedures (pending)
 
 ---
 
 ## Phase 4: Testing & Validation
 
 ### 4.1 Unit Tests
-- [ ] Ollama API connection test
+- [x] Ollama API connection verified (curl test)
+- [x] Nginx proxy verified (200 on landing, health endpoint)
 - [ ] Hermes SSH handler test
 - [ ] ISPConfig domain resolver test
 
 ### 4.2 Integration Tests
-- [ ] Full stack connectivity test
-- [ ] Payment gateway (Ozow) test (Sandbox)
+- [x] Full stack connectivity: Nginx → App → Postgres verified
+- [ ] Payment gateway (Ozow) test (Sandbox) — endpoint exists, not tested
 - [ ] Email delivery test
 
 ### 4.3 AI Output Testing
@@ -107,9 +114,9 @@ This file serves as the master template for creating the PDF content for each pa
 ## Phase 5: Deployment & Handover
 
 ### 5.1 Final Checks
-- [ ] SSL certificate valid
+- [x] Application deployed and serving on port 80
+- [ ] SSL certificate valid (awaiting DNS)
 - [ ] DNS propagation complete
-- [ ] Firewall rules configured (UFW)
 - [ ] Backup strategy in place
 
 ### 5.2 Handover Documentation
@@ -127,10 +134,8 @@ This file serves as the master template for creating the PDF content for each pa
 - [ ] Agenda for consultation
 
 ### 6.2 Custom Implementation Services
-- [ ] AI Chatbot Development (R7,500–R25,000)
-- [ ] Business Process Automation (R15,000–R50,000)
-- [ ] AI Analytics & Insights (R10,000–R35,000)
-- [ ] Full AI Integration (R50,000–R150,000)
+- [x] Service descriptions in docs/training/
+- [x] Pricing documented in training data
 
 ### 6.3 Ongoing Support
 - [ ] Retainer options
