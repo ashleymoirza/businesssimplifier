@@ -1,0 +1,88 @@
+version: "3.8"
+
+services:
+  # Nginx reverse proxy (handles SSL, serves static, proxies to Ollama)
+  nginx:
+    image: nginx:1.24-alpine
+    container_name: bs-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./site:/var/www/html:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    restart: unless-stopped
+    networks:
+      - bs-net
+
+  # Ollama AI model server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: bs-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=24h
+    restart: unless-stopped
+    networks:
+      - bs-net
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  # Prisma + PostgreSQL for orders/CRM
+  postgres:
+    image: postgres:16-alpine
+    container_name: bs-postgres
+    environment:
+      POSTGRES_USER: bsimplifier
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_DB: businesssimplifier
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
+    networks:
+      - bs-net
+
+  # Next.js application (payment, orders, dashboard)
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: bs-app
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://bsimplifier:${DB_PASSWORD:-changeme}@postgres:5432/businesssimplifier
+      - OLLAMA_URL=http://ollama:11434
+      - OZOW_MERCHANT_ID=${OZOW_MERCHANT_ID}
+      - OZOW_HASH_KEY=${OZOW_HASH_KEY}
+      - OZOW_SANDBOX=true
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+    volumes:
+      - ./pdfs:/app/pdfs
+    depends_on:
+      - postgres
+      - ollama
+    restart: unless-stopped
+    networks:
+      - bs-net
+
+volumes:
+  ollama_data:
+  pg_data:
+
+networks:
+  bs-net:
+    driver: bridge
