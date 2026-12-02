@@ -64,7 +64,7 @@ def make_styles():
                           textColor=INK, spaceBefore=12, spaceAfter=6))
     s.add(ParagraphStyle("Body", fontName="Helvetica", fontSize=10,
                           textColor=INK, spaceAfter=8, alignment=TA_JUSTIFY, leading=14))
-    s.add(ParagraphStyle("Code", fontName="Courier", fontSize=8,
+    s.add(ParagraphStyle("CodeBlock", fontName="Courier", fontSize=8,
                           textColor=INK, spaceAfter=6, leftIndent=16,
                           backColor=LIGHT, leading=10))
     s.add(ParagraphStyle("Bullet", fontName="Helvetica", fontSize=10,
@@ -90,7 +90,7 @@ def md_to_story(filepath, stiles):
 
             if in_code_block:
                 story.append(Paragraph(line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"),
-                                       stiles["Code"]))
+                                       stiles["CodeBlock"]))
                 continue
 
             if not line:
@@ -135,7 +135,7 @@ def build_pdf(filename, title, subtitle, price, md_file, stiles):
     story.append(Paragraph(price, stiles["CoverPrice"]))
     story.append(HRFlowable(width="100%", color=ACCENT, thickness=2))
     story.append(Spacer(1, 1*cm))
-    story.append(Paragraph("busiinesssimplifier.co.za  |  hello@businesssimplifier.co.za",
+    story.append(Paragraph("businesssimplifier.co.za  |  hello@businesssimplifier.co.za",
                            stiles["Footer"]))
     story.append(PageBreak())
 
@@ -153,7 +153,7 @@ stiles = make_styles()
 build_pdf(
     "Package_1_Starter.pdf",
     "AI Automation Setup Guide",
-    "Complete VPS + Docker + Ollama installation & onfiguration",
+    "Complete VPS + Docker + Ollama installation &amp; configuration",
     "R2,500 \u2014  One-time Purchase",
     os.path.join(TRAINING_DIR, "package_starter.md"),
     stiles
