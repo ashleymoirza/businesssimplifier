@@ -1,68 +1,130 @@
-# build.md — Local Build & VPS Deployment Guide
+# build.md — Code Implementation Guide
 
-## Prerequisites
+## Step 1: Create Video Hero Component
+Create `src/components/VideoHero.tsx`:
 
-Before you begin, ensure you have the following:
+```tsx
+export default function VideoHero() {
+  return (
+    <section className="relative w-full h-[600px] bg-black overflow-hidden">
+      {/* Video Background */}
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="absolute top-0 left-0 w-full h-full object-cover opacity-60"
+        poster="/images/video-poster.jpg" // Optional fallback image
+      >
+        <source src="/videos/build-demo.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
 
-- **Limit API calls to open router at all costs**
-- **Local machine** with Git installed
-- **SSH access** to your VPS (`root@102.202.194.37`)
-- **Node.js** installed locally (for npm dependencies)
-- **ISPConfig** configured on your VPS with domain pointed to the VPS IP
-- **Hermes** and **Ollama** installed and configured on the VPS
+      {/* Overlay Content */}
+      <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center text-white p-4">
+        <h1 className="text-4xl md:text-6xl font-bold mb-4 text-center">
+          Simplify Your Business With AI.
+          <br />
+          One Payment. Lifetime Access.
+        </h1>
+        <p className="text-xl md:text-2xl mb-8 text-center max-w-2xl">
+          Stop paying monthly subscriptions. Get a complete, tested, production-ready AI automation setup delivered as a digital product.
+        </p>
+        <div className="flex gap-4">
+          <a href="/#packages" className="px-8 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-full font-semibold transition">
+            View Packages
+          </a>
+          <a href="/consultation" className="px-8 py-3 border-2 border-white hover:bg-white hover:text-black text-white rounded-full font-semibold transition">
+            Free Consultation
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
 
----
+Step 2: Update Landing Page
+Update src/app/page.tsx to use the new Hero:
 
-## Phase 1 — Verified State (2026-12-02)
+import VideoHero from "@/components/VideoHero"
+import PackagesSection from "@/components/PackagesSection"
+import HowItWorks from "@/components/HowItWorks"
 
-### VPS: root@102.202.194.37
-- OS: Ubuntu 24.04.5 LTS
-- RAM: 3.8 GB | CPU: 2 cores | Disk: 48 GB SSD
-- Swap: 2 GB
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-gray-50">
+      {/* Video First Hero Section */}
+      <VideoHero />
+      
+      {/* Funnel Continuation */}
+      <HowItWorks />
+      <PackagesSection />
+      {/* FAQ Section */}
+    </main>
+  )
+}
 
-### Installed Software
-| Package | Version |
-|---------|---------|
-| Docker | 29.1.3 |
-| Docker Compose | 2.40.3 |
-| Git | 2.43.0 |
-| Node.js | 18.19.1 |
-| Python | 3.12.3 |
-| Nginx | 1.24.0 |
-| Certbot | 2.9.0 |
-| Ollama | latest (qwen2.5:0.5b) |
+Step 3: Add Video Asset
 
----
+Ensure the video file is placed in public/videos/build-demo.mp4.
 
-## Step 1: Clone the Repository
+Step 4: Update Prisma Schema (if not done)
 
-```bash
-gh repo clone ashleymoirza/businesssimplifier
-cd businesssimplifier
-```
+Ensure MarkdownFile model exists in prisma/schema.prisma:
 
-## Step 2: Connect to VPS
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  role          String    @default("USER")
+  orders        Order[]
+  markdownFiles MarkdownFile[]
+  createdAt     DateTime  @default(now())
+}
 
-```bash
-ssh root@102.202.194.37
-```
+model MarkdownFile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  filename  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-## Step 3: Pull the Ollama Model
+model Order {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  packageType   String   // "STARTER", "PRO", "ENTERPRISE"
+  status        String   // "PENDING", "PAID", "FAILED"
+  ozowTransactionId String?
+  createdAt     DateTime @default(now())
+}
 
-```bash
-ollama pull qwen2.5:0.5b
-ollama run qwen2.5:0.5b "Hello"
-```
+Run: npx prisma migrate dev --name init-auth-files
 
-## Step 4: Firewall Setup (to be completed)
+Step 5: Configure NextAuth (Google OAuth)
 
-```bash
-ufw allow 22    # SSH
-ufw allow 80    # HTTP
-ufw allow 443   # HTTPS
-ufw allow 11434 # Ollama API (internal only)
-ufw enable
-```
+Ensure src/lib/auth.ts is configured with Google Provider.
 
-## DNS Note
-Domain `businesssimplifier.co.za` currently points to GitHub Pages IPs (185.199.x.x), not the VPS (102.202.194.37). DNS update required before SSL can be configured.
+Step 6: Create Markdown Upload API
+
+Create src/app/api/files/upload/route.ts to handle user uploads to /var/www/businesssimplifier/docs/training/{userId}/.
+
+Step 7: Update Chat API with RAG
+
+Update src/app/api/chat/route.ts to retrieve context from user's Markdown files and use the "Hermes Teacher" system prompt.
+
+Step 8: Deploy
+
+Push changes to GitHub.
+
+SSH into VPS: ssh root@102.202.194.37
+
+cd /var/www/businesssimplifier && git pull
+
+npm install && npm run build
+
+docker compose up -d

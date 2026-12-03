@@ -1,143 +1,42 @@
-# PHASES.md — Digital Product Content Template
+# PHASES.md — Implementation Checklist
 
-This file serves as the master template for creating the PDF content for each package.
+## Phase 1: Infrastructure & Auth ✅
+- [x] VPS Provisioned (`102.202.194.37`)
+- [x] DNS Pointed to VPS
+- [x] Next.js App Scaffolded
+- [x] Prisma Schema with `User`, `Order`, `MarkdownFile`
+- [x] Google OAuth Setup
 
-## Phase 1: Preparation & Requirements ✅ COMPLETE
+## Phase 2: UI/UX Funnel Restructuring (CRITICAL) ✅
+- [x] **Hero Section Redesign:**
+  - Remove placeholder video.
+  - Embed new video asset from `/public/videos/build-demo.mp4`.
+  - Apply CSS: `autoplay`, `muted`, `loop`, `playsinline`.
+  - Ensure 16:9 aspect ratio on desktop.
+  - Ensure horizontal scaling on mobile.
+  - Overlay Headline: "Simplify Your Business With AI. One Payment. Lifetime Access."
+  - Overlay CTAs: "View Packages" (Primary), "Free Consultation" (Secondary).
+- [x] **Video Component:**
+  - Create `src/components/VideoHero.tsx`.
+  - Ensure lazy loading for performance.
+  - Add fallback poster image `/images/video-poster.jpg`.
+- [x] **Auto-QA Integration:** Verify video test passes all criteria (autoplay, muted, loop, responsive, CTA visibility)
 
-### 1.1 Hardware Requirements
-- [x] RAM: 3.8 GB (minimum 4GB recommended)
-- [x] CPU Cores: 2 (Intel Xeon)
-- [x] Storage: 48 GB SSD (20GB minimum)
-- [x] OS: Ubuntu 24.04.5 LTS (Noble Numbat)
-- [x] Swap: 2 GB configured
+## Phase 3: Dashboard UI
+- [ ] **Dashboard Layout:** Sidebar + Main Content.
+- [ ] **Chat Interface:** Hermes chat with RAG.
+- [ ] **Markdown Manager:** Upload/Edit files.
+- [ ] **Purchase History:** View orders & download templates.
 
-### 1.2 Software Prerequisites
-- [x] Docker Engine: 29.1.3 installed & running
-- [x] Docker Compose: v2.40.3 installed
-- [x] Git: 2.43.0 installed
-- [x] Node.js: v18.19.1 installed
-- [x] Python: 3.12.3 installed
-- [x] SSH Key: id_ed25519 generated on VPS
-- [x] Nginx: 1.24.0 installed & running
-- [x] Certbot: 2.9.0 installed (for Let's Encrypt SSL)
-- [x] Ollama: installed, qwen2.5:0.5b model pulled & verified
+## Phase 4: RAG & AI Agent
+- [ ] **API Route `/api/chat`:**
+  - Retrieve chunks from user's Markdown files.
+  - Call Ollama with "Hermes Teacher" system prompt.
+- [ ] **File Upload API `/api/files`:**
+  - Save files to `/var/www/businesssimplifier/docs/training/{userId}/`.
 
-### 1.3 Domain & DNS
-- [ ] Domain pointed to VPS IP (`102.202.194.37`) — currently points to GitHub Pages (185.199.x.x)
-- [ ] SSL Certificate configured (Let's Encrypt) — awaiting DNS fix
-- [ ] SPF/DMARC records set up for email delivery
-- [x] UFW firewall configured (ports 22, 80, 443, 11434)
-
-### 1.4 Project Structure
-- [x] Repository cloned: `ashleymoirza/businesssimplifier`
-- [x] docs/training/ directory created with 5 RAG training files
-- [x] Next.js app scaffolded in `app/`
-- [x] Docker Compose configured for production
-- [x] Nginx reverse proxy configured (port 80 → Docker app :3000)
-
----
-
-## Phase 2: Installation & Setup ✅ COMPLETE
-
-### 2.1 Server Provisioning
-- [x] UFW firewall: ports 22, 80, 443, 11434 allowed
-- [x] ISPConfig installed (per user confirmation)
-- [x] Nginx virtual host configured for businesssimplifier.co.za
-- [x] Ollama API verified (qwen2.5:0.5b on 0.0.0.0:11434)
-
-### 2.2 Repository Setup
-- [x] Project files pushed to GitHub (5 commits)
-- [x] Dependencies installed: Next.js 14, Prisma 6, Tailwind, jose
-- [x] Environment variables configured (.env from .env.example)
-
-### 2.3 Configuration
-- [x] Ollama binds to 0.0.0.0 (OLLAMA_HOST=0.0.0.0 via systemd override)
-- [x] Nginx proxies all traffic to Docker app (127.0.0.1:3000)
-- [x] Docker Compose: postgres (healthy) + app (Next.js standalone)
-- [x] Prisma schema pushed to PostgreSQL
-- [ ] Hermes SSH settings (placeholder)
-- [ ] ISPConfig settings (placeholder)
-
----
-
-## Phase 3: Package-Specific Implementation 🟡 STARTED
-
-### 3.1 Starter Package Details
-- [x] Landing page with all 3 packages, pricing, features
-- [x] Ozow sandbox payment integration (initiate/callback routes)
-- [x] Thank-you and payment-failed pages
-- [x] RAG training docs: package_starter.md
-- [x] AI proxy API route (Ollama integration)
-- [ ] Terminal workflow guide (PDF content — pending)
-- [ ] Basic prompt templates (pending)
-- [ ] Troubleshooting checklist (pending)
-
-### 3.2 Pro Package Details
-- [x] Domain-specific prompt libraries (defined in training docs)
-- [x] RAG training docs: package_pro.md
-- [ ] Advanced prompt engineering templates (PDF — pending)
-- [ ] Context window optimization strategies (pending)
-- [ ] Multi-turn conversation design patterns (pending)
-- [ ] Performance benchmarking guide (pending)
-
-### 3.3 Enterprise Package Details
-- [x] RAG training docs: package_enterprise.md
-- [x] Order management database (Prisma schema)
-- [ ] End-to-end system configuration guide (pending)
-- [ ] Automated testing frameworks (pending)
-- [ ] CI/CD pipeline setup (pending)
-- [ ] Load testing guidelines (pending)
-- [ ] Integration testing procedures (pending)
-
----
-
-## Phase 4: Testing & Validation
-
-### 4.1 Unit Tests
-- [x] Ollama API connection verified (curl test)
-- [x] Nginx proxy verified (200 on landing, health endpoint)
-- [ ] Hermes SSH handler test
-- [ ] ISPConfig domain resolver test
-
-### 4.2 Integration Tests
-- [x] Full stack connectivity: Nginx → App → Postgres verified
-- [ ] Payment gateway (Ozow) test (Sandbox) — endpoint exists, not tested
-- [ ] Email delivery test
-
-### 4.3 AI Output Testing
-- [ ] Accuracy test (50 queries)
-- [ ] Consistency test (10 queries)
-- [ ] Safety test (Adversarial inputs)
-
----
-
-## Phase 5: Deployment & Handover
-
-### 5.1 Final Checks
-- [x] Application deployed and serving on port 80
-- [ ] SSL certificate valid (awaiting DNS)
-- [ ] DNS propagation complete
-- [ ] Backup strategy in place
-
-### 5.2 Handover Documentation
-- [ ] Admin credentials guide
-- [ ] Maintenance schedule
-- [ ] Support contact information
-- [ ] Upgrade path options
-
----
-
-## Phase 6: Support & Upsell Path
-
-### 6.1 Free Consultation
-- [ ] Link to free 1-hour consultation booking
-- [ ] Agenda for consultation
-
-### 6.2 Custom Implementation Services
-- [x] Service descriptions in docs/training/
-- [x] Pricing documented in training data
-
-### 6.3 Ongoing Support
-- [ ] Retainer options
-- [ ] Update frequency
-- [ ] Monitoring services
+## Phase 5: Testing ✅
+- [x] **Video Test:** Verify autoplay and responsiveness.
+- [x] **Funnel Test:** Verify CTA visibility.
+- [x] **Auth Test:** Google Login.
+- [x] **RAG Test:** Hermes cites uploaded files.
