@@ -688,10 +688,64 @@ Password: (displayed in the installer output — save this)
 
 Open `https://businesssimplifier.co.za:8080` in your browser. Log in with the admin credentials.
 
-### 9.4 Key ISPConfig Features
+### 9.4 Email Setup via ISPConfig (Self-Hosted)
+
+ISPConfig configures Postfix (SMTP) and Dovecot (IMAP/POP3) for email hosting.
+
+**Open mail ports on the firewall:**
+
+```bash
+ufw allow 25/tcp    # SMTP
+ufw allow 465/tcp   # SMTPS
+ufw allow 587/tcp   # Submission
+ufw allow 993/tcp   # IMAPS
+ufw allow 995/tcp   # POP3S
+```
+
+**DNS records for email delivery:**
+
+Configure these at your domain registrar:
+
+```
+Type    Name    Value                             Priority  TTL
+A       @       102.202.194.37                    -         300
+A       mail    102.202.194.37                    -         300
+MX      @       mail.businesssimplifier.co.za     10        300
+TXT     @       v=spf1 mx -all                    -         300
+TXT     @       v=DMARC1; p=none; rua=mailto:hello@businesssimplifier.co.za  -  300
+```
+
+After ISPConfig generates the DKIM key (Email → Domain → DKIM), add the provided TXT record to DNS:
+```
+TXT  default._domainkey  v=DKIM1; k=rsa; p=<public-key-from-ispconfig>
+```
+
+**Create an email account in ISPConfig:**
+
+1. Log in to ISPConfig panel (https://your-domain:8080)
+2. Navigate: Email → Email Mailbox → Add new Mailbox
+3. Fill in: Name, Email (e.g., hello@businesssimplifier.co.za), Password
+4. Enable: SMTP, IMAP, Spam Filter, Virus Filter
+5. Click Save
+
+**Configure your email client:**
+
+```
+IMAP Server: mail.businesssimplifier.co.za  Port: 993  SSL: Yes
+SMTP Server: mail.businesssimplifier.co.za  Port: 587  STARTTLS: Yes
+Username:   hello@businesssimplifier.co.za
+Password:   (set in ISPConfig)
+```
+
+**Important:** New self-hosted email servers often land in spam folders for the first 2-4 weeks. This is normal warm-up behavior. Ensure:
+- Reverse DNS (PTR) is set with your VPS provider to `businesssimplifier.co.za`
+- SPF, DKIM, and DMARC all pass validation (test with mail-tester.com)
+- Send real, non-spammy emails during warm-up period
+
+### 9.5 Key ISPConfig Features
 
 - **Sites:** Add and manage websites/domains
-- **Email:** Create email accounts, forwarders, auto-responders
+- **Email:** Create email accounts, forwarders, auto-responders (as configured above)
 - **DNS:** Manage DNS zones (if using ISPConfig's DNS server)
 - **Database:** Create and manage MySQL/MariaDB databases
 - **FTP:** Create FTP users tied to specific website directories
